@@ -1,0 +1,74 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-android:
+    name: Build NARAYA Android APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          lfs: true
+
+      - name: Check Unity license secrets
+        id: check_secrets
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        run: |
+          if [ -n "$UNITY_LICENSE" ] || ([ -n "$UNITY_EMAIL" ] && [ -n "$UNITY_PASSWORD" ]); then
+            echo "has_license=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_license=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::UNITY_LICENSE secret is not configured. Add UNITY_LICENSE (or UNITY_EMAIL + UNITY_PASSWORD + UNITY_SERIAL) in Repository Settings -> Secrets to enable automated Unity APK builds."
+          fi
+
+      - name: Cache Unity Library
+        if: steps.check_secrets.outputs.has_license == 'true'
+        uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-Android-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: |
+            Library-Android-
+
+      - name: Build Android APK with GameCI
+        if: steps.check_secrets.outputs.has_license == 'true'
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
+        with:
+          unityVersion: 2022.3.42f1
+          targetPlatform: Android
+          buildMethod: Naraya.Editor.NarayaBuildScript.BuildAndroid
+          buildsPath: build/android
+          buildName: Naraya
+
+      - name: Upload APK artifact
+        if: steps.check_secrets.outputs.has_license == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Naraya-Android-APK
+          path: build/android/*.apk
+          retention-days: 30
+
+      - name: Publish GitHub Release on tag
+        if: startsWith(github.ref, 'refs/tags/v') && steps.check_secrets.outputs.has_license == 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: build/android/*.apk
+          generate_release_notes: true

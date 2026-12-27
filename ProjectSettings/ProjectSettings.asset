@@ -1,0 +1,59 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!129 &1
+PlayerSettings:
+  m_ObjectHideFlags: 0
+  serializedVersion: 26
+  productGUID: 4f2a9c8e1b3d4e5f9a0b1c2d3e4f5a6b
+  AndroidProfiler: 0
+  AndroidFilterTouchesWhenObscured: 0
+  AndroidEnableSustainedPerformanceMode: 0
+  defaultScreenOrientation: 3
+  targetDevice: 2
+  useOnDemandResources: 0
+  accelerometerFrequency: 0
+  companyName: Naraya Studio
+  productName: NARAYA
+  defaultCursor: {fileID: 0}
+  cursorHotspot: {x: 0, y: 0}
+  m_SplashScreenBackgroundColor: {r: 0.08, g: 0.09, b: 0.11, a: 1}
+  m_ShowUnitySplashScreen: 0
+  m_ShowUnitySplashLogo: 0
+  m_UseDefaultGraphicsJobMode: 0
+  defaultInterfaceOrientation: 3
+  m_AllowedAutorotateToPortrait: 0
+  m_AllowedAutorotateToPortraitUpsideDown: 0
+  m_AllowedAutorotateToLandscapeRight: 1
+  m_AllowedAutorotateToLandscapeLeft: 1
+  useAnimatedAutorotation: 1
+  m_ActiveInputHandler: 0
+  androidMinSdkVersion: 24
+  androidTargetSdkVersion: 34
+  androidPreferredInstallLocation: 1
+  androidBundleVersionCode: 1
+  bundleVersion: 0.1.0
+  applicationIdentifier:
+    Android: com.naraya.openworld
+    Standalone: com.naraya.openworld
+  scriptingBackend:
+    Android: 1
+  AndroidTargetArchitectures: 2
+  defaultScreenWidth: 1280
+  defaultScreenHeight: 720
+  runInBackground: 0
+  gpuSkinning: 1
+  graphicsJobMode: 0
+  m_MobileMTRendering:
+    Android: 1
+  m_AndroidMaxAspectRatio: 2.4
+  m_AndroidRenderOutsideSafeArea: 1
+  m_BuildTargetGraphicsAPIs:
+  - m_BuildTarget: 13
+    m_APIs: 0b00000015000000
+    m_Automatic: 1
+  m_StripEngineCode: 1
+  m_ManagedStrippingLevel:
+    Android: 2
+  androidInternetAccess: 0
+  forceSDCardPermission: 0
+  allowedHttpCustomHeaders: []
