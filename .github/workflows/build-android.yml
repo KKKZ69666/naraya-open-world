@@ -20,22 +20,28 @@ jobs:
           fetch-depth: 0
           lfs: true
 
-      - name: Check Unity license secrets
-        id: check_secrets
+      - name: Verify Unity license secrets
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
         run: |
-          if [ -n "$UNITY_LICENSE" ] || ([ -n "$UNITY_EMAIL" ] && [ -n "$UNITY_PASSWORD" ]); then
-            echo "has_license=true" >> "$GITHUB_OUTPUT"
+          if [ -n "$UNITY_LICENSE" ]; then
+            echo "UNITY_LICENSE secret detected."
+          elif [ -n "$UNITY_EMAIL" ] && [ -n "$UNITY_PASSWORD" ] && [ -n "$UNITY_SERIAL" ]; then
+            echo "UNITY_EMAIL + UNITY_PASSWORD + UNITY_SERIAL secrets detected."
           else
-            echo "has_license=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::UNITY_LICENSE secret is not configured. Add UNITY_LICENSE (or UNITY_EMAIL + UNITY_PASSWORD + UNITY_SERIAL) in Repository Settings -> Secrets to enable automated Unity APK builds."
+            echo "::error::Missing Unity license secrets. Cannot build Android APK."
+            echo "Configure one of the following in GitHub -> Settings -> Secrets and variables -> Actions:"
+            echo "  1) Personal / Free Unity License: add UNITY_LICENSE (contents of your Unity_v2022.x.ulf file)."
+            echo "     You can generate the .alf request file using the 'Request Unity Activation File' workflow in Actions,"
+            echo "     activate it at https://license.unity3d.com/manual, and paste the downloaded .ulf into UNITY_LICENSE."
+            echo "  2) Plus / Pro Unity License: add UNITY_EMAIL, UNITY_PASSWORD, and UNITY_SERIAL."
+            exit 1
           fi
 
       - name: Cache Unity Library
-        if: steps.check_secrets.outputs.has_license == 'true'
         uses: actions/cache@v4
         with:
           path: Library
@@ -44,7 +50,6 @@ jobs:
             Library-Android-
 
       - name: Build Android APK with GameCI
-        if: steps.check_secrets.outputs.has_license == 'true'
         uses: game-ci/unity-builder@v4
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
@@ -58,16 +63,27 @@ jobs:
           buildsPath: build/android
           buildName: Naraya
 
+      - name: Verify Android APK exists and is non-empty
+        run: |
+          echo "=== Contents of build/android ==="
+          ls -lh build/android/
+          APK_FILE=$(find build/android -maxdepth 2 -type f -name "*.apk" | head -n 1)
+          if [ -z "$APK_FILE" ] || [ ! -s "$APK_FILE" ]; then
+            echo "::error::No non-empty APK file found in build/android/"
+            exit 1
+          fi
+          echo "Verified APK: $APK_FILE ($(wc -c < "$APK_FILE") bytes)"
+
       - name: Upload APK artifact
-        if: steps.check_secrets.outputs.has_license == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: Naraya-Android-APK
           path: build/android/*.apk
+          if-no-files-found: error
           retention-days: 30
 
       - name: Publish GitHub Release on tag
-        if: startsWith(github.ref, 'refs/tags/v') && steps.check_secrets.outputs.has_license == 'true'
+        if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
           files: build/android/*.apk

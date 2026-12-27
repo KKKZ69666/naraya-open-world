@@ -1,4 +1,5 @@
 #if UNITY_EDITOR
+using System;
 using System.IO;
 using Naraya.World;
 using UnityEditor;
@@ -14,7 +15,7 @@ namespace Naraya.Editor
     public static class NarayaBuildScript
     {
         public const string ScenePath = "Assets/Scenes/NarayaCity.unity";
-        public const string ApkOutputPath = "build/android/Naraya.apk";
+        public const string DefaultApkOutputPath = "build/android/Naraya.apk";
         public const string IconPath = "Assets/Art/UI/NarayaIcon.png";
 
         [MenuItem("NARAYA/Generate Main Scene & App Icon")]
@@ -38,9 +39,11 @@ namespace Naraya.Editor
         [MenuItem("NARAYA/Build Android APK")]
         public static void BuildAndroid()
         {
+            EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.Android, BuildTarget.Android);
             GenerateSceneAndIcon();
 
-            string outDir = Path.GetDirectoryName(ApkOutputPath);
+            string outputPath = ResolveOutputPath();
+            string outDir = Path.GetDirectoryName(outputPath);
             if (!string.IsNullOrEmpty(outDir) && !Directory.Exists(outDir))
                 Directory.CreateDirectory(outDir);
 
@@ -73,7 +76,7 @@ namespace Naraya.Editor
             BuildPlayerOptions opts = new BuildPlayerOptions
             {
                 scenes = new[] { ScenePath },
-                locationPathName = ApkOutputPath,
+                locationPathName = outputPath,
                 target = BuildTarget.Android,
                 options = BuildOptions.None
             };
@@ -87,7 +90,32 @@ namespace Naraya.Editor
                 return;
             }
 
-            Debug.Log($"[NARAYA Build] Successfully built {ApkOutputPath} ({report.summary.totalSize} bytes)");
+            if (!File.Exists(outputPath) || new FileInfo(outputPath).Length == 0)
+            {
+                Debug.LogError($"[NARAYA Build] APK output missing or empty at {outputPath}");
+                if (Application.isBatchMode)
+                    EditorApplication.Exit(1);
+                return;
+            }
+
+            long sizeBytes = new FileInfo(outputPath).Length;
+            Debug.Log($"[NARAYA Build] Successfully built {outputPath} ({sizeBytes} bytes)");
+        }
+
+        private static string ResolveOutputPath()
+        {
+            string[] args = Environment.GetCommandLineArgs();
+            for (int i = 0; i < args.Length - 1; i++)
+            {
+                if (args[i] == "-customBuildPath" && !string.IsNullOrWhiteSpace(args[i + 1]))
+                {
+                    string p = args[i + 1];
+                    return p.EndsWith(".apk", StringComparison.OrdinalIgnoreCase)
+                        ? p
+                        : Path.Combine(p, "Naraya.apk");
+                }
+            }
+            return DefaultApkOutputPath;
         }
 
         private static void GenerateAppIcon()
@@ -105,13 +133,11 @@ namespace Naraya.Editor
                 Color bg = Color.Lerp(bgBottom, bgTop, t);
                 for (int x = 0; x < size; x++)
                 {
-                    // Stylized sunset sun circle
                     float dx = x - size * 0.5f;
                     float dy = y - size * 0.52f;
                     float dist = Mathf.Sqrt(dx * dx + dy * dy);
                     Color c = dist < 56f ? accent : bg;
 
-                    // Simple city skyline silhouette at bottom
                     bool skyline =
                         y < 78 && (
                             (x > 16 && x < 54 && y < 62) ||
@@ -123,7 +149,6 @@ namespace Naraya.Editor
                         );
                     if (skyline) c = dark;
 
-                    // Bold stylized "N" silhouette in upper center
                     bool letterN =
                         (y >= 92 && y <= 178) && (
                             (x >= 84 && x <= 104) ||
