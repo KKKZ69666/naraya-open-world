@@ -94,12 +94,21 @@ Assets/
 3. Run menu **`NARAYA → Build Android APK`**.
 4. Output APK is written to **`build/android/Naraya.apk`** (ARM64, IL2CPP, API 24–34, Landscape).
 
-### Option 2: Automated GitHub Actions Build
-1. In GitHub **Settings → Secrets and variables → Actions**, add:
-   - `UNITY_LICENSE` (your Unity `.ulf` license content), OR
-   - `UNITY_EMAIL`, `UNITY_PASSWORD`, and `UNITY_SERIAL`.
-2. Push to `main`, trigger **`Build Android APK`** manually via Actions, or push a version tag (`git tag v0.1.0 && git push --tags`).
-3. Download **`Naraya-Android-APK`** from the workflow artifacts or GitHub Releases.
+### Option 2: Automated GitHub Actions Build (Unity Personal — Free)
+Per [GameCI v4 activation docs](https://game.ci/docs/github/activation):
+1. Install **Unity Hub** locally and sign in with your free Unity account.
+2. Go to **Unity Hub → Preferences → Licenses → Add → Get a free personal license**.
+3. Locate the generated `Unity_lic.ulf` file:
+   - Windows: `C:\ProgramData\Unity\Unity_lic.ulf`
+   - macOS: `/Library/Application Support/Unity/Unity_lic.ulf`
+   - Linux: `~/.local/share/unity3d/Unity/Unity_lic.ulf`
+4. In GitHub **Settings → Secrets and variables → Actions**, add all three secrets:
+   - `UNITY_LICENSE` — full contents of `Unity_lic.ulf`
+   - `UNITY_EMAIL` — your Unity account email
+   - `UNITY_PASSWORD` — your Unity account password
+5. Sign out of Unity Hub locally so your seat is free for CI.
+6. Push to `main`, trigger **`Build Android APK`** manually via Actions, or push a version tag (`git tag v0.1.0 && git push --tags`).
+7. Download **`Naraya-Android-APK`** from the workflow artifacts or GitHub Releases.
 
 ## Graphics & Android Performance
 

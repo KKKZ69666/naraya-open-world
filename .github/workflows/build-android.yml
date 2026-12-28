@@ -20,20 +20,34 @@ jobs:
           fetch-depth: 0
           lfs: true
 
-      - name: Verify Unity Personal license secret
+      - name: Verify Unity Personal license secrets (GameCI v4)
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         run: |
-          if [ -z "$UNITY_LICENSE" ]; then
-            echo "::error::UNITY_LICENSE secret is not configured. Unity Personal (.ulf) is required to build Naraya.apk."
-            echo "How to configure Unity Personal (free) for GitHub Actions:"
-            echo "  1. Run the 'Request Unity Activation File' workflow in Actions and download Unity-Activation-File (.alf)."
-            echo "  2. Visit https://license.unity3d.com/manual, sign in with your free Unity Personal account, and upload the .alf file."
-            echo "  3. Download the resulting Unity_v2022.x.ulf file."
-            echo "  4. In GitHub -> Settings -> Secrets and variables -> Actions, add secret UNITY_LICENSE with the .ulf file contents."
+          MISSING=""
+          [ -z "$UNITY_LICENSE" ] && MISSING="$MISSING UNITY_LICENSE"
+          [ -z "$UNITY_EMAIL" ] && MISSING="$MISSING UNITY_EMAIL"
+          [ -z "$UNITY_PASSWORD" ] && MISSING="$MISSING UNITY_PASSWORD"
+
+          if [ -n "$MISSING" ]; then
+            echo "::error::Missing required Unity Personal secret(s):$MISSING"
+            echo "Follow GameCI v4's official Unity Personal activation guide (https://game.ci/docs/github/activation):"
+            echo "  1. Install Unity Hub locally and sign in with your free Unity account."
+            echo "  2. Go to Unity Hub -> Preferences -> Licenses -> Add -> Get a free personal license."
+            echo "  3. Copy the generated Unity_lic.ulf file:"
+            echo "       Windows: C:\\ProgramData\\Unity\\Unity_lic.ulf"
+            echo "       macOS:   /Library/Application Support/Unity/Unity_lic.ulf"
+            echo "       Linux:   ~/.local/share/unity3d/Unity/Unity_lic.ulf"
+            echo "  4. In GitHub -> Settings -> Secrets and variables -> Actions, add ALL THREE secrets:"
+            echo "       - UNITY_LICENSE  (full contents of Unity_lic.ulf)"
+            echo "       - UNITY_EMAIL    (your Unity account email)"
+            echo "       - UNITY_PASSWORD (your Unity account password)"
+            echo "  5. Sign out of Unity Hub locally so the seat is free for GitHub Actions."
             exit 1
           fi
-          echo "UNITY_LICENSE secret detected."
+          echo "All required Unity Personal secrets detected (UNITY_LICENSE, UNITY_EMAIL, UNITY_PASSWORD)."
 
       - name: Cache Unity Library
         uses: actions/cache@v4
@@ -47,6 +61,8 @@ jobs:
         uses: game-ci/unity-builder@v4
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
           unityVersion: 2022.3.42f1
           targetPlatform: Android
