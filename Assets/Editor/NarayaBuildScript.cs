@@ -40,6 +40,7 @@ namespace Naraya.Editor
         public static void BuildAndroid()
         {
             EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.Android, BuildTarget.Android);
+            EnsureAlwaysIncludedShaders();
             GenerateSceneAndIcon();
 
             string outputPath = ResolveOutputPath();
@@ -100,6 +101,51 @@ namespace Naraya.Editor
 
             long sizeBytes = new FileInfo(outputPath).Length;
             Debug.Log($"[NARAYA Build] Successfully built {outputPath} ({sizeBytes} bytes)");
+        }
+
+        private static void EnsureAlwaysIncludedShaders()
+        {
+            string[] requiredShaders =
+            {
+                "Legacy Shaders/Diffuse",
+                "Mobile/Diffuse",
+                "Sprites/Default",
+                "Unlit/Color",
+                "Standard"
+            };
+
+            var graphicsSettings = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/GraphicsSettings.asset");
+            if (graphicsSettings == null || graphicsSettings.Length == 0) return;
+
+            SerializedObject so = new SerializedObject(graphicsSettings[0]);
+            SerializedProperty prop = so.FindProperty("m_AlwaysIncludedShaders");
+            if (prop == null) return;
+
+            foreach (string shaderName in requiredShaders)
+            {
+                Shader shader = Shader.Find(shaderName);
+                if (shader == null) continue;
+
+                bool exists = false;
+                for (int i = 0; i < prop.arraySize; i++)
+                {
+                    if (prop.GetArrayElementAtIndex(i).objectReferenceValue == shader)
+                    {
+                        exists = true;
+                        break;
+                    }
+                }
+
+                if (!exists)
+                {
+                    int idx = prop.arraySize;
+                    prop.InsertArrayElementAtIndex(idx);
+                    prop.GetArrayElementAtIndex(idx).objectReferenceValue = shader;
+                }
+            }
+
+            so.ApplyModifiedPropertiesWithoutUndo();
+            AssetDatabase.SaveAssets();
         }
 
         private static string ResolveOutputPath()
