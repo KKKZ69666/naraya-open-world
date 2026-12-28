@@ -1,0 +1,44 @@
+; Engine configuration file.
+; Project NARAYA — Original PS2-era-inspired 3D Open-World Sandbox for Android (Godot 4.3)
+
+config_version=5
+
+[application]
+
+config/name="NARAYA"
+config/description="Original PS2-era-inspired 3D open-world sandbox game set in the fictional Indonesian city of Naraya."
+config/version="0.1.0"
+run/main_scene="res://scenes/main.tscn"
+config/features=PackedStringArray("4.3", "GL Compatibility")
+config/icon="res://assets/icon.png"
+
+[autoload]
+
+GameState="*res://scripts/world/game_state.gd"
+AudioManager="*res://scripts/audio/audio_manager.gd"
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/size/resizable=true
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=0
+
+[input_devices]
+
+pointing/emulate_touch_from_mouse=false
+pointing/emulate_mouse_from_touch=true
+
+[physics]
+
+common/physics_ticks_per_second=50
+3d/default_gravity=22.0
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true
+environment/defaults/default_clear_color=Color(0.56, 0.72, 0.88, 1)

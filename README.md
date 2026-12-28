@@ -1,6 +1,10 @@
 # PROJECT NARAYA
 
-**Original PS2-Era-Inspired 3D Open-World Sandbox Game for Android (Unity 2022.3 LTS)**
+**Original PS2-Era-Inspired 3D Open-World Sandbox Game for Android**
+
+> **Godot 4.3 Port (Active APK Builds — Free, No License Required):** Located in [`godot/`](godot/). Built automatically to **ARM64 Android APK (`Naraya.apk`)** via [`.github/workflows/build-godot-android.yml`](.github/workflows/build-godot-android.yml) — download **`Naraya-Godot-Android-APK`** from **GitHub Actions → Artifacts**.
+>
+> **Original Unity 2022.3 LTS Project (Preserved):** Intact on `main` (`Assets/`, `Packages/`, `ProjectSettings/`) and backed up on branch [`unity-backup`](../../tree/unity-backup).
 
 Project NARAYA is an original third-person open-world sandbox set in a fictional Indonesian-inspired coastal city. It features an articulated low-poly protagonist with 5 outfits, 5 distinct drivable vehicles, functioning NPC AI and traffic, original story missions and side quests, shops, day/night cycle, tropical weather, procedural audio, JSON save/load, and a complete Android touch HUD.
 
